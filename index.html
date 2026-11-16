@@ -7,7 +7,7 @@
     <meta name="description" content="Oficiální stránky obce Řetůvka. Informace pro občany, úřední deska a kalendář událostí.">
     <title>Obec Řetůvka — oficiální stránky</title>
     <link rel="stylesheet" href="styles.css">
-    <script src="script.js" defer></script>
+    <script type="module" src="/src/public.js"></script>
   </head>
   <body>
     <a class="skip-link" href="#hlavni-obsah">Přejít na hlavní obsah</a>
@@ -46,6 +46,7 @@
       </div>
     </header>
 
+    <div id="connection-notice" class="connection-notice" role="status" aria-live="polite" hidden></div>
     <main id="hlavni-obsah">
       <section class="hero" id="uvod" aria-labelledby="hero-title">
         <div class="container hero-inner">

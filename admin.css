@@ -17,6 +17,7 @@
 
 * { box-sizing: border-box; }
 body { margin: 0; color: var(--ink); background: #f6f9fd; font-size: 13px; line-height: 1.55; -webkit-font-smoothing: antialiased; }
+body > [hidden] { display: none !important; }
 button, input, select, textarea { font: inherit; }
 button { color: inherit; }
 a { color: inherit; text-decoration: none; }
@@ -24,6 +25,21 @@ a { color: inherit; text-decoration: none; }
 .skip-link:focus { transform: translateY(0); }
 :focus-visible { outline: 2px solid #9a8200; outline-offset: 3px; }
 .admin-shell { min-height: 100vh; }
+.admin-shell[hidden], .login-shell[hidden] { display: none; }
+.login-shell { display: grid; min-height: 100vh; place-content: center; gap: 20px; padding: 28px 16px; }
+.login-brand { justify-self: center; }
+.login-brand img { display: block; width: min(250px, 72vw); height: auto; }
+.login-card { width: min(440px, calc(100vw - 32px)); padding: 28px; background: white; border: 1px solid var(--line); border-radius: 6px; box-shadow: 0 12px 40px rgba(20,49,80,.08); }
+.login-card h1 { margin: 0; font-family: var(--display); font-size: 27px; letter-spacing: -.05em; }
+.login-card > p:not(.eyebrow) { color: var(--muted); font-size: 12px; }
+.login-card .eyebrow { color: var(--blue); }
+.login-form { display: grid; gap: 13px; margin-block: 20px; }
+.login-form .button { width: 100%; }
+.login-form .field { font-size: 11px; }
+.login-form .field input { margin-top: 5px; }
+.runtime-status { margin-block: 12px; padding: 10px 12px; color: #7a332b; background: #fff0ee; border: 1px solid #efd0cb; border-radius: 4px; font-size: 11px; }
+.runtime-status[data-kind="success"] { color: #185b37; background: #edf8f1; border-color: #cfe7d7; }
+.runtime-status[hidden] { display: none; }
 
 .sidebar { position: fixed; z-index: 15; inset: 0 auto 0 0; display: flex; width: 246px; flex-direction: column; padding: 25px 16px 16px; background: #ffffff; border-right: 1px solid #e5ebf2; }
 .admin-brand { display: flex; align-items: center; gap: 11px; padding: 1px 9px 27px; }
@@ -60,6 +76,7 @@ a { color: inherit; text-decoration: none; }
 .mobile-menu { display: none; }
 .admin-main { width: min(1200px, 100%); margin: 0 auto; padding: 24px 35px 50px; }
 .prototype-notice { display: flex; min-height: 42px; align-items: center; gap: 10px; margin-bottom: 26px; padding: 8px 11px; color: #526e8a; background: #edf5fd; border: 1px solid #dfeaf6; border-radius: 4px; }
+.prototype-notice p { overflow-wrap: anywhere; }
 .notice-symbol { display: grid; width: 18px; height: 18px; flex: 0 0 18px; place-items: center; color: white; background: var(--blue); border-radius: 50%; font-family: Georgia, serif; font-size: 11px; font-weight: 700; }
 .prototype-notice p { flex: 1; margin: 0; font-size: 10px; }
 .prototype-notice strong { color: var(--blue-deep); }
@@ -190,11 +207,20 @@ a { color: inherit; text-decoration: none; }
 .modal-footer > div { display: flex; gap: 8px; }
 .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; }
 .field { display: grid; min-width: 0; gap: 5px; }
+.scheduled-date[hidden] { display: none; }
+.scheduled-date-help { color: #718394; font-size: 9px; font-weight: 400; }
 .field-full { grid-column: 1 / -1; }
 .field label { color: #355875; font-size: 9px; font-weight: 700; }
 .field label .optional { color: #8493a1; font-weight: 400; }
+.required-mark { color: #b14636; }
 .field input, .field select, .field textarea { width: 100%; min-height: 35px; padding: 8px 9px; color: #2f4153; background: white; border: 1px solid #dbe5ef; border-radius: 3px; font-size: 10px; }
 .field textarea { min-height: 94px; resize: vertical; }
+.field input, .field select, .field textarea { display: block; }
+.field input[type="file"] { position: static; width: 100%; height: auto; overflow: visible; clip: auto; margin: 8px 0; }
+.file-drop { gap: 6px; cursor: pointer; }
+.field select { min-width: 0; }
+code { overflow-wrap: anywhere; color: var(--blue-deep); }
+.nav-item[hidden] { display: none; }
 .field input::placeholder, .field textarea::placeholder { color: #94a2b0; }
 .file-drop { display: grid; min-height: 74px; place-items: center; padding: 11px; color: #486786; background: #f7faff; border: 1px dashed #c3d6e9; border-radius: 4px; text-align: center; cursor: pointer; }
 .file-drop input { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }

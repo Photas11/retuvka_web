@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="cs">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0D5EB2">
+    <meta id="page-description" name="description" content="Detail zveřejněného obsahu obce Řetůvka.">
+    <title>Detail obsahu — Obec Řetůvka</title>
+    <link rel="stylesheet" href="styles.css">
+    <script type="module" src="/src/detail.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#detail-main">Přejít na hlavní obsah</a>
+
+    <div class="topbar">
+      <div class="container topbar-inner">
+        <p>Oficiální stránky obce Řetůvka</p>
+        <a href="index.html#kontakt">Kontakty a úřední hodiny <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="index.html#uvod" aria-label="Obec Řetůvka — úvodní stránka">
+          <img class="brand-logo" src="assets/retuvka-logo.png" alt="Obec Řetůvka">
+        </a>
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav">
+          <span class="menu-toggle-icon" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="menu-toggle-label">Menu</span>
+        </button>
+        <nav class="primary-nav" id="primary-nav" aria-label="Hlavní navigace">
+          <a href="index.html#obec">Obec</a>
+          <a href="index.html#urad">Obecní úřad</a>
+          <a href="index.html#uredni-deska">Úřední deska</a>
+          <a href="index.html#aktuality">Aktuality</a>
+          <a href="index.html#kalendar">Kalendář</a>
+          <a href="index.html#fotogalerie">Fotogalerie</a>
+        </nav>
+        <a class="header-contact" href="index.html#kontakt">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5v-13ZM6 7l6 4.5L18 7"/></svg>
+          Kontakt
+        </a>
+      </div>
+    </header>
+
+    <main class="detail-main" id="detail-main">
+      <div class="container detail-container">
+        <a class="detail-back" id="detail-back" href="index.html#uvod"><span aria-hidden="true">←</span> Zpět na web obce</a>
+        <p class="detail-state" id="detail-state" role="status" aria-live="polite">Načítám obsah…</p>
+        <article class="detail-article" id="detail-article" hidden>
+          <p class="eyebrow eyebrow-dark" id="detail-kicker"></p>
+          <h1 id="detail-title"></h1>
+          <p class="detail-summary" id="detail-summary" hidden></p>
+          <div class="detail-meta" id="detail-meta"></div>
+          <img class="detail-cover" id="detail-cover" alt="" hidden>
+          <div class="detail-body" id="detail-body" hidden></div>
+          <div class="detail-attachment" id="detail-attachment" hidden></div>
+          <div class="detail-photos" id="detail-photos" hidden></div>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-main">
+        <a class="brand brand-footer" href="index.html#uvod" aria-label="Obec Řetůvka — úvodní stránka">
+          <img class="brand-logo" src="assets/retuvka-logo.png" alt="Obec Řetůvka">
+        </a>
+        <p>Informace pro občany<br>přehledně a na jednom místě.</p>
+        <nav class="footer-nav" aria-label="Odkazy v patičce">
+          <a href="index.html#obec">Obec</a><a href="index.html#urad">Obecní úřad</a><a href="index.html#uredni-deska">Úřední deska</a><a href="index.html#aktuality">Aktuality</a><a href="index.html#kalendar">Kalendář</a>
+        </nav>
+        <a class="back-top" href="index.html#uvod">Zpět na úvod <span aria-hidden="true">↑</span></a>
+      </div>
+      <div class="container footer-bottom"><span>© <span id="current-year"></span> Obec Řetůvka</span><span>Prototyp webu — ukázkový obsah</span></div>
+    </footer>
+
+    <dialog class="photo-viewer" id="photo-viewer" aria-labelledby="photo-dialog-title">
+      <h2 class="visually-hidden" id="photo-dialog-title">Fotografie z alba</h2>
+      <button class="photo-viewer-close" id="photo-viewer-close" type="button" aria-label="Zavřít fotografii">×</button>
+      <img id="photo-viewer-image" alt="">
+      <p id="photo-viewer-caption"></p>
+    </dialog>
+  </body>
+</html>

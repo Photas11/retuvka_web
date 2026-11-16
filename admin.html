@@ -7,11 +7,11 @@
     <meta name="description" content="Ukázková administrace webu obce Řetůvka.">
     <title>Administrace — Obec Řetůvka</title>
     <link rel="stylesheet" href="admin.css">
-    <script src="admin.js" defer></script>
+    <script type="module" src="/src/admin.js"></script>
   </head>
   <body>
     <a class="skip-link" href="#admin-main">Přejít na obsah administrace</a>
-    <div class="admin-shell">
+    <div class="admin-shell" hidden>
       <aside class="sidebar" id="admin-sidebar">
         <a class="admin-brand" href="index.html" aria-label="Obec Řetůvka — veřejný web">
           <img class="admin-logo" src="assets/retuvka-logo.png" alt="Obec Řetůvka">
@@ -45,7 +45,7 @@
           <div class="breadcrumbs"><span>Řetůvka</span><span aria-hidden="true">/</span><strong id="breadcrumb-current">Přehled</strong></div>
           <div class="topbar-actions">
             <button type="button" class="button topbar-create" id="top-create"><span class="plus" aria-hidden="true">+</span> Nový obsah</button>
-            <span class="prototype-pill"><span></span> Prototyp · bez ukládání</span>
+            <span class="prototype-pill" id="prototype-pill"><span></span> Připojování…</span>
             <label class="role-control"><span>Ukázková role</span>
               <select id="role-switch" aria-label="Přepnout ukázkovou roli">
                 <option value="editor">Redaktor</option>
@@ -60,7 +60,7 @@
         <main class="admin-main" id="admin-main">
           <div class="prototype-notice">
             <span class="notice-symbol" aria-hidden="true">i</span>
-            <p><strong>Ukázková administrace.</strong> Změny se ukládají jen dočasně v této stránce, po obnovení zmizí.</p>
+            <p id="prototype-notice-copy"><strong>Administrace.</strong> Připojuji se k Supabase…</p>
             <button type="button" id="dismiss-notice" aria-label="Skrýt upozornění">×</button>
           </div>
           <div id="view-root"></div>
