@@ -4,6 +4,7 @@ import {
   escapeHtml,
   filterPublicContent,
   formatDate,
+  publicPageUrl,
   signedFileUrl,
   supabase,
 } from './supabase.js';
@@ -298,6 +299,33 @@ function setPublicPage(page) {
   if (page.summary || page.body) section.querySelector('.intro-text').textContent = page.summary || page.body;
 }
 
+function setPages(pages) {
+  const grid = document.querySelector('#page-links');
+  const publicPages = pages.filter((page) => page.slug);
+  if (!publicPages.length) {
+    grid.innerHTML = '<p class="content-note">Další informační stránky zatím nejsou zveřejněny.</p>';
+    return;
+  }
+  grid.replaceChildren(...publicPages.map((page) => {
+    const link = document.createElement('a');
+    link.className = 'page-card';
+    link.href = publicPageUrl(page.slug);
+    const title = document.createElement('h3');
+    title.textContent = page.title;
+    link.append(title);
+    if (page.summary) {
+      const summary = document.createElement('p');
+      summary.textContent = page.summary;
+      link.append(summary);
+    }
+    const readMore = document.createElement('span');
+    readMore.className = 'page-card-link';
+    readMore.textContent = 'Otevřít stránku →';
+    link.append(readMore);
+    return link;
+  }));
+}
+
 async function loadPublishedContent() {
   if (!supabase) {
     connectionMessage(`${configError} Zatím se zobrazuje pouze zástupný obsah prototypu.`);
@@ -310,7 +338,7 @@ async function loadPublishedContent() {
       filterPublicContent(supabase.from('content_items').select('id,title,document_type,published_on,remove_on,file_path').eq('content_type', 'board')).order('published_on', { ascending: false }),
       filterPublicContent(supabase.from('content_items').select('id,title,content_date,summary').eq('content_type', 'gallery')).order('content_date', { ascending: false }),
       supabase.from('gallery_photos').select('id,album_id,file_path,position').order('position'),
-      filterPublicContent(supabase.from('content_items').select('id,title,summary,body,slug').eq('content_type', 'pages')).eq('slug', 'obec').maybeSingle(),
+      filterPublicContent(supabase.from('content_items').select('id,title,summary,body,slug').eq('content_type', 'pages')).order('title'),
       supabase.from('site_settings').select('*').eq('id', 'public').maybeSingle(),
     ]);
     for (const result of [news, eventsResult, board, albums, photos, pages, settings]) {
@@ -321,7 +349,8 @@ async function loadPublishedContent() {
     setNews(news.data);
     setContacts(settings.data);
     setAnnouncement(settings.data);
-    setPublicPage(pages.data);
+    setPublicPage(pages.data.find((page) => page.slug === 'obec'));
+    setPages(pages.data);
     events = eventsResult.data.map((event) => ({
       id: event.id,
       date: event.content_date,

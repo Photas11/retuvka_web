@@ -5,8 +5,10 @@ import {
   escapeHtml,
   formatDate,
   publicationDateToday,
+  publicPageUrl,
   roleLabel,
   signedFileUrl,
+  slugify,
   statusLabels,
   supabase,
   typeLabels,
@@ -257,7 +259,7 @@ function listView(type) {
     events: ['Události', 'Spravujte termíny a události v kalendáři.', 'Hledat událost…'],
     board: ['Úřední deska', 'Dokumenty, termíny vyvěšení a archiv.', 'Hledat dokument…'],
     gallery: ['Fotogalerie', 'Alba a fotografie z dění v obci.', 'Hledat galerii…'],
-    pages: ['Stránky', 'Základní informační stránky veřejného webu.', 'Hledat stránku…'],
+    pages: ['Stránky', 'Spravujte zveřejněné informační stránky a jejich adresy.', 'Hledat stránku…'],
   }[type];
   const rows = state.items.filter((item) => item.type === type);
   return `${heading(type === 'board' ? 'DOKUMENTY OBCE' : 'SPRÁVA OBSAHU', labels[0], labels[1],
@@ -316,17 +318,22 @@ function renderRows(type, records) {
     ? '<th>Dokument</th><th>Typ</th><th>Vyvěšeno</th><th>Sejmout</th><th>Stav</th><th>Akce</th>'
     : type === 'gallery'
       ? '<th>Album</th><th>Fotografie</th><th>Datum</th><th>Stav</th><th>Akce</th>'
-      : '<th>Název a popis</th><th>Kategorie</th><th>Datum</th><th>Stav</th><th>Akce</th>';
+      : type === 'pages'
+        ? '<th>Název stránky</th><th>Slug</th><th>Stav</th><th>Akce</th>'
+        : '<th>Název a popis</th><th>Kategorie</th><th>Datum</th><th>Stav</th><th>Akce</th>';
   const rows = records.map((item) => {
     const count = state.photos.filter((photo) => photo.album_id === item.id).length;
     const details = type === 'board'
       ? `<td>${escapeHtml(item.documentType || 'Dokument')}</td><td>${formatDate(item.publishedOn)}</td><td>${formatDate(item.removeOn)}</td>`
       : type === 'gallery'
         ? `<td>${count} fotografií</td><td>${formatDate(item.date)}</td>`
-        : `<td>${escapeHtml(item.category || '')}</td><td>${type === 'events' ? `${formatDate(item.date)}${item.time ? ` · ${escapeHtml(item.time)}` : ''}` : formatDate(item.date)}</td>`;
+        : type === 'pages'
+          ? `<td><code>${escapeHtml(item.slug || '—')}</code></td>`
+          : `<td>${escapeHtml(item.category || '')}</td><td>${type === 'events' ? `${formatDate(item.date)}${item.time ? ` · ${escapeHtml(item.time)}` : ''}` : formatDate(item.date)}</td>`;
     return `<tr><td><span class="table-title">${escapeHtml(item.title)}</span><span class="table-subtitle">${escapeHtml(item.summary || item.place || item.filePath?.split('/').pop() || '—')}</span></td>${details}<td>${statusPill(item.status)}</td><td><div class="table-actions">
       ${item.filePath ? '<button class="small-action" type="button" data-action="file" data-id="' + item.id + '" data-type="' + type + '">Soubor</button>' : ''}
       ${type === 'gallery' && count ? `<button class="small-action" type="button" data-action="photos" data-id="${item.id}">Fotky</button>` : ''}
+      ${type === 'pages' && item.slug && item.status === 'published' ? `<a class="small-action" href="${escapeHtml(publicPageUrl(item.slug))}" target="_blank" rel="noopener noreferrer">Otevřít</a>` : ''}
       <button class="small-action" type="button" data-action="preview" data-id="${item.id}" data-type="${type}">Náhled</button>
       <button class="small-action" type="button" data-action="edit" data-id="${item.id}" data-type="${type}">Upravit</button>
       <button class="small-action" type="button" data-action="status" data-id="${item.id}" data-type="${type}">${item.status === 'archived' ? 'Obnovit' : 'Archivovat'}</button>
@@ -363,7 +370,8 @@ function field(name, label, value = '', options = {}) {
   }
   if (options.textarea) return `<label class="field${full}">${labelText}<textarea name="${name}"${required}>${escapeHtml(value)}</textarea></label>`;
   if (options.file) return `<label class="field${full}">${labelText}<span class="file-drop"><input name="files" type="file" accept="${options.accept}"${options.multiple ? ' multiple' : ''}${options.multiple ? '' : ''}><strong>${escapeHtml(options.help)}</strong><small>Limit 10 MB na soubor</small></span></label>`;
-  return `<label class="field${full}">${labelText}<input name="${name}" type="${options.type || 'text'}" value="${escapeHtml(value)}"${options.required === false ? '' : ' required'}></label>`;
+  const placeholder = options.placeholder ? ` placeholder="${escapeHtml(options.placeholder)}"` : '';
+  return `<label class="field${full}">${labelText}<input name="${name}" type="${options.type || 'text'}" value="${escapeHtml(value)}"${placeholder}${options.required === false ? '' : ' required'}></label>`;
 }
 
 const statusOptions = Object.entries(statusNames).map(([value, label]) => ({ value, label }));
@@ -376,7 +384,7 @@ function editorForm(type, item = {}, values = {}) {
   if (type === 'events') fields = `${field('title', 'Název události', item.title || '')}${field('category', 'Kategorie', item.category || 'Obec', { select: ['Obec', 'Společenské', 'Kultura', 'Sport', 'Děti'].map((value) => ({ value, label: value })) })}${field('date', 'Datum', item.date || new Date().toISOString().slice(0, 10), { type: 'date' })}${field('time', 'Čas', item.time || '17:00', { type: 'time', required: false })}${field('location', 'Místo konání', item.place || '', { full: true, required: false })}${commonSummary}${field('body', 'Popis události', item.body || '', { full: true, textarea: true, required: false })}${commonStatus}`;
   if (type === 'board') fields = `${field('title', 'Název dokumentu', item.title || '', { full: true })}${field('document_type', 'Typ dokumentu', item.documentType || 'Oznámení', { select: ['Oznámení', 'Veřejná vyhláška', 'Záměr obce', 'Rozpočet', 'Ostatní dokument'].map((value) => ({ value, label: value })) })}${field('published_on', 'Datum vyvěšení', item.publishedOn || new Date().toISOString().slice(0, 10), { type: 'date' })}${field('remove_on', 'Datum sejmutí', item.removeOn || '', { type: 'date', required: false })}${commonSummary}${commonStatus}${field('file', 'Dokument PDF', '', { file: true, full: true, optional: Boolean(item.filePath), accept: 'application/pdf,.pdf', help: item.filePath ? 'Nahradit PDF soubor' : 'Vybrat PDF soubor' })}`;
   if (type === 'gallery') fields = `${field('title', 'Název galerie', item.title || '')}${field('date', 'Datum galerie', item.date || new Date().toISOString().slice(0, 10), { type: 'date' })}${commonSummary}${commonStatus}${field('file', 'Fotografie', '', { file: true, full: true, multiple: true, optional: true, accept: 'image/jpeg,image/png,image/webp,image/gif', help: 'Vybrat jednu nebo více fotografií' })}`;
-  if (type === 'pages') fields = `${field('title', 'Název stránky', item.title || '')}${field('slug', 'Adresa stránky', item.slug || '', { placeholder: 'stranka-obce' })}${commonSummary}${field('body', 'Obsah stránky', item.body || '', { full: true, textarea: true, required: false })}${commonStatus}`;
+  if (type === 'pages') fields = `${field('title', 'Název stránky', item.title || '')}${field('slug', 'Adresa stránky (slug)', item.slug || '', { placeholder: 'např. kronika-obce', required: false })}${commonSummary}${field('body', 'Obsah stránky', item.body || '', { full: true, textarea: true, required: false })}${commonStatus}`;
   return `<form id="content-form" class="form-grid">${fields}<p id="form-error" class="runtime-status field-full" role="alert" hidden></p></form>`;
 }
 
@@ -395,6 +403,12 @@ function openEditor(type, id = null, values = {}) {
   const statusField = form.querySelector('[name="status"]');
   const scheduleDateField = form.querySelector('#scheduled-date-field');
   const scheduleDateInput = form.querySelector('[name="scheduled_on"]');
+  const slugInput = form.querySelector('[name="slug"]');
+  if (slugInput) {
+    slugInput.addEventListener('blur', () => {
+      slugInput.value = slugify(slugInput.value || form.elements.title.value);
+    });
+  }
   const updateScheduleDateField = () => {
     const scheduled = statusField.value === 'scheduled';
     scheduleDateField.hidden = !scheduled;
@@ -431,7 +445,9 @@ function formRow(type, formData, id) {
     document_type: String(formData.get('document_type') || ''),
     published_on: formData.get('published_on') || null,
     remove_on: formData.get('remove_on') || null,
-    slug: String(formData.get('slug') || '').trim() || null,
+    slug: type === 'pages'
+      ? slugify(formData.get('slug') || formData.get('title'))
+      : null,
   };
 }
 
@@ -461,6 +477,9 @@ async function saveContent(event) {
     const uploaded = [];
     for (const file of files) uploaded.push(await uploadFile(file, state.user.id, type, recordId));
     const row = formRow(type, formData, recordId);
+    if (type === 'pages' && !row.slug) {
+      throw new Error('Z názvu ani adresy stránky se nepodařilo vytvořit platný slug. Zadejte alespoň jedno písmeno nebo číslo.');
+    }
     if (uploaded.length && type !== 'gallery') row.file_path = uploaded[0];
     if (!uploaded.length && item?.filePath) row.file_path = item.filePath;
     const result = item

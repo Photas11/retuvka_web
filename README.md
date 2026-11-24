@@ -21,7 +21,8 @@ Vyžaduje Node.js LTS a npm.
    Administrace je na `/admin.html`.
    Detail zveřejněné aktuality, události, dokumentu nebo alba používá společnou
    adresu ve tvaru `/detail.html?type=events&id=<UUID>`; typy jsou `news`,
-   `events`, `board` a `gallery`.
+   `events`, `board` a `gallery`. Informační stránka je dostupná na
+   `/detail.html?type=pages&slug=<slug>`.
 
 Kód používá pouze veřejný Supabase klíč. Nikdy do `.env`, klientského
 JavaScriptu ani Cloudflare Pages nevkládejte `service_role` klíč.
@@ -74,6 +75,9 @@ patří ke zveřejněnému obsahu.
 
 - Aktuality, události, dokumenty, alba a informační stránky mají společné
   formuláře, filtrování, náhled, archivaci, smazání a databázové ukládání.
+- Zveřejněné informační stránky se zobrazují v sekci „Další informace“ a
+  každá má sdílitelnou adresu odvozenou od svého slugu. Stránka `obec`
+  současně doplňuje úvodní sekci o obci.
 - Kontakty a oznámení lze upravovat správcem webu. Zveřejněné aktuality,
   události, úřední deska, galerie a kontakty se načítají na veřejné stránce.
 - Fotografie a PDF se nahrávají do soukromého úložiště; podporované jsou JPG,

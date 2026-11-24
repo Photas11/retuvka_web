@@ -92,6 +92,21 @@ export function detailUrl(type, id) {
   return `detail.html?${query.toString()}`;
 }
 
+export function publicPageUrl(slug) {
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug || '')) {
+    throw new Error('Stránka nemá platný slug.');
+  }
+  return `detail.html?type=pages&slug=${encodeURIComponent(slug)}`;
+}
+
+export function slugify(value = '') {
+  return String(value).normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+}
+
 export const statusLabels = {
   draft: 'Rozepsáno',
   scheduled: 'Naplánováno',

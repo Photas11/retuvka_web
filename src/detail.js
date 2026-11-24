@@ -12,12 +12,14 @@ const typeLabels = {
   events: 'Událost',
   board: 'Úřední deska',
   gallery: 'Fotogalerie',
+  pages: 'Stránka',
 };
 const sectionIds = {
   news: 'aktuality',
   events: 'kalendar',
   board: 'uredni-deska',
   gallery: 'fotogalerie',
+  pages: 'stranky',
 };
 const params = new URLSearchParams(window.location.search);
 const type = params.get('type');
@@ -71,8 +73,11 @@ function showArticle() {
 }
 
 function setBackLink() {
-  document.querySelector('#detail-back').href = `index.html#${sectionIds[type]}`;
-  document.querySelector('#detail-back').textContent = `← Zpět na ${typeLabels[type].toLocaleLowerCase('cs')}`;
+  const section = sectionIds[type];
+  document.querySelector('#detail-back').href = `index.html#${section}`;
+  document.querySelector('#detail-back').textContent = type === 'pages'
+    ? '← Zpět na další informace'
+    : `← Zpět na ${typeLabels[type].toLocaleLowerCase('cs')}`;
 }
 
 function setPageTitle(title) {
@@ -190,8 +195,11 @@ async function loadDetail() {
     showState(`${configError} Detail obsahu nelze načíst.`, 'error');
     return;
   }
-  if (!Object.prototype.hasOwnProperty.call(typeLabels, type)
-    || !/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(id || '')) {
+  const slug = params.get('slug');
+  const validIdentifier = type === 'pages'
+    ? /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug || '')
+    : /^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(id || '');
+  if (!Object.prototype.hasOwnProperty.call(typeLabels, type) || !validIdentifier) {
     showState('Požadovaný obsah nebyl nalezen.', 'not-found');
     return;
   }
@@ -201,8 +209,9 @@ async function loadDetail() {
     const query = supabase
       .from('content_items')
       .select('id,content_type,title,summary,body,category,content_date,event_time,location,document_type,published_on,remove_on,file_path')
-      .eq('id', id)
       .eq('content_type', type);
+    if (type === 'pages') query.eq('slug', slug);
+    else query.eq('id', id);
     const { data: item, error } = await filterPublicContent(query).maybeSingle();
     if (error) throw error;
     if (!item) {
@@ -214,6 +223,8 @@ async function loadDetail() {
     if (type === 'events') renderEvent(item);
     if (type === 'board') await renderBoardItem(item);
     if (type === 'gallery') await renderAlbum(item);
+    if (type === 'pages') setCommonContent(item);
+    document.querySelector('#detail-meta').hidden = !document.querySelector('#detail-meta').childElementCount;
     showArticle();
   } catch (error) {
     showState(`Detail obsahu se nepodařilo načíst. ${errorMessage(error)}`, 'error');
