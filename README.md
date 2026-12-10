@@ -1,5 +1,7 @@
 # Web obce Řetůvka – prototyp CMS
 
+Jednoduchý návod pro pracovníky obce je v [uživatelské dokumentaci](./UZIVATELSKY_NAVOD.md).
+
 Statický, responzivní web s oddělenou administrací. Obsah a přihlašování
 zajišťuje Supabase. Bez Supabase konfigurace se administrace nepřihlásí a
 veřejný web výslovně označí zástupný obsah.
