@@ -21,8 +21,12 @@ na správce webu. Přístupová práva se řídí rolí účtu.
 - **Úřední deska** – dokumenty včetně dat vyvěšení a sejmutí.
 - **Fotogalerie** – alba a fotografie.
 - **Stránky** – trvalejší informace o obci.
-- **Kontakty a nastavení** – kontaktní údaje, důležité oznámení a správa rolí;
-  tuto část může měnit pouze správce webu.
+- **Kontakty a nastavení** – údaje úřadu, kontakty na starostu a účetní, IČO,
+  datová schránka, důležité oznámení a správa rolí; tuto část může měnit pouze
+  správce webu.
+
+Veřejná kontaktní stránka je dostupná přes tlačítko **Kontakt** v horní
+navigaci nebo na adrese `/kontakty.html`.
 
 ### Přístupové role
 

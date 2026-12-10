@@ -20,7 +20,7 @@ Vyžaduje Node.js LTS a npm.
    ```
 
 4. Otevřete URL, kterou vypíše Vite (obvykle `http://localhost:5173/`).
-   Administrace je na `/admin.html`.
+   Kontakty jsou na `/kontakty.html` a administrace na `/admin.html`.
    Detail zveřejněné aktuality, události, dokumentu nebo alba používá společnou
    adresu ve tvaru `/detail.html?type=events&id=<UUID>`; typy jsou `news`,
    `events`, `board` a `gallery`. Informační stránka je dostupná na
@@ -36,7 +36,9 @@ JavaScriptu ani Cloudflare Pages nevkládejte `service_role` klíč.
 2. V SQL Editoru spusťte obsah
    `supabase/migrations/202611140001_initial_cms.sql`.
    Potom spusťte také novější migraci
-   `supabase/migrations/202611160001_scheduled_publication.sql`.
+   `supabase/migrations/202611160001_scheduled_publication.sql` a migraci
+   `supabase/migrations/202612100001_contact_details.sql` a migraci
+   `supabase/migrations/202612100002_deputy_mayor.sql`.
 3. Spusťte `supabase/seed.sql` pro několik výhradně smyšlených ukázkových
    záznamů. Ukázkový dokument je koncept bez souboru.
 4. Ověřte v Authentication → Providers, že Email je povolený. Veřejná
@@ -80,7 +82,9 @@ patří ke zveřejněnému obsahu.
 - Zveřejněné informační stránky se zobrazují v sekci „Další informace“ a
   každá má sdílitelnou adresu odvozenou od svého slugu. Stránka `obec`
   současně doplňuje úvodní sekci o obci.
-- Kontakty a oznámení lze upravovat správcem webu. Zveřejněné aktuality,
+- Kontakty na obecní úřad, starostu a účetní, IČO, datovou schránku a oznámení
+  lze upravovat správcem webu a veřejně se zobrazují na `/kontakty.html`.
+  Zveřejněné aktuality,
   události, úřední deska, galerie a kontakty se načítají na veřejné stránce.
 - Fotografie a PDF se nahrávají do soukromého úložiště; podporované jsou JPG,
   PNG, WebP, GIF a PDF do 10 MB na soubor.

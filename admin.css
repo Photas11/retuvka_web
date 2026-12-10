@@ -183,6 +183,8 @@ a { color: inherit; text-decoration: none; }
 .settings-form { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; }
 .settings-form .field-full { grid-column: 1 / -1; }
 .settings-form .form-actions { grid-column: 1 / -1; }
+.settings-form .settings-section-heading { grid-column: 1 / -1; margin: 7px 0 -3px; padding-top: 11px; border-top: 1px solid var(--line); color: var(--blue-deep); font-size: 11px; }
+.settings-form .settings-section-heading:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
 .help-text { color: #8c968e; font-size: 9px; }
 .gallery-admin-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 13px; }
 .album-card { overflow: hidden; background: white; border: 1px solid var(--line); border-radius: 4px; }

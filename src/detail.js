@@ -6,6 +6,7 @@ import {
   signedFileUrl,
   supabase,
 } from './supabase.js';
+import { setupPublicNavigation } from './public-navigation.js';
 
 const typeLabels = {
   news: 'Aktualita',
@@ -26,8 +27,7 @@ const type = params.get('type');
 const id = params.get('id');
 const state = document.querySelector('#detail-state');
 const article = document.querySelector('#detail-article');
-const menuToggle = document.querySelector('.menu-toggle');
-const primaryNav = document.querySelector('#primary-nav');
+const closeMenu = setupPublicNavigation();
 const photoViewer = document.querySelector('#photo-viewer');
 const photoViewerImage = document.querySelector('#photo-viewer-image');
 const photoViewerCaption = document.querySelector('#photo-viewer-caption');
@@ -35,18 +35,6 @@ const photoViewerCaption = document.querySelector('#photo-viewer-caption');
 if (document.querySelector('#current-year')) {
   document.querySelector('#current-year').textContent = String(new Date().getFullYear());
 }
-
-function closeMenu() {
-  menuToggle?.setAttribute('aria-expanded', 'false');
-  primaryNav?.classList.remove('is-open');
-}
-
-menuToggle?.addEventListener('click', () => {
-  const isExpanded = menuToggle.getAttribute('aria-expanded') === 'true';
-  menuToggle.setAttribute('aria-expanded', String(!isExpanded));
-  primaryNav.classList.toggle('is-open', !isExpanded);
-});
-primaryNav?.querySelectorAll('a').forEach((link) => link.addEventListener('click', closeMenu));
 
 function showState(message, kind = 'info') {
   state.textContent = message;

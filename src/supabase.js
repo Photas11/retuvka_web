@@ -28,7 +28,7 @@ export const ALLOWED_MIME_TYPES = new Set([
 export function errorMessage(error) {
   if (!error) return 'Neznámá chyba.';
   if (error.code === 'Invalid login credentials') return 'E-mail nebo heslo není správné.';
-  if (error.code === 'Failed to fetch' || error.name === 'TypeError') {
+  if (error.code === 'Failed to fetch' || (error.name === 'TypeError' && /fetch|network|load failed/i.test(error.message))) {
     return 'Supabase není dostupný. Zkontrolujte připojení a URL projektu.';
   }
   return error.message || 'Požadavek se nepodařilo dokončit.';

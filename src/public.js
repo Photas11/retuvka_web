@@ -8,6 +8,7 @@ import {
   signedFileUrl,
   supabase,
 } from './supabase.js';
+import { setupPublicNavigation } from './public-navigation.js';
 
 const monthNames = [
   'leden', 'únor', 'březen', 'duben', 'květen', 'červen',
@@ -16,18 +17,7 @@ const monthNames = [
 const currentYear = document.querySelector('#current-year');
 if (currentYear) currentYear.textContent = String(new Date().getFullYear());
 
-const menuToggle = document.querySelector('.menu-toggle');
-const primaryNav = document.querySelector('#primary-nav');
-function closeMenu() {
-  menuToggle?.setAttribute('aria-expanded', 'false');
-  primaryNav?.classList.remove('is-open');
-}
-menuToggle?.addEventListener('click', () => {
-  const isExpanded = menuToggle.getAttribute('aria-expanded') === 'true';
-  menuToggle.setAttribute('aria-expanded', String(!isExpanded));
-  primaryNav.classList.toggle('is-open', !isExpanded);
-});
-primaryNav?.querySelectorAll('a').forEach((link) => link.addEventListener('click', closeMenu));
+const closeMenu = setupPublicNavigation();
 document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape') closeMenu();
 });
@@ -270,17 +260,6 @@ async function setGallery(albums, photos) {
   grid.replaceChildren(...tiles);
 }
 
-function setContacts(settings) {
-  const card = document.querySelector('.office-card');
-  if (!card || !settings) return;
-  card.querySelector('h3').textContent = settings.office_name || 'Obecní úřad Řetůvka';
-  card.querySelector('.office-address span').textContent = settings.address || 'Údaje doplní obecní úřad';
-  const contactValues = card.querySelectorAll('.office-details > span');
-  contactValues[0].lastChild.textContent = settings.phone || 'Telefon doplní úřad';
-  contactValues[1].lastChild.textContent = settings.email || 'E-mail doplní úřad';
-  card.querySelector('.office-hours strong').textContent = settings.office_hours || 'Úřední hodiny doplní úřad';
-}
-
 function setAnnouncement(settings) {
   const notice = document.querySelector('.section-notice');
   if (settings?.announcement) {
@@ -347,7 +326,6 @@ async function loadPublishedContent() {
     await setBoard(board.data);
     await setGallery(albums.data, photos.data);
     setNews(news.data);
-    setContacts(settings.data);
     setAnnouncement(settings.data);
     setPublicPage(pages.data.find((page) => page.slug === 'obec'));
     setPages(pages.data);
@@ -361,8 +339,6 @@ async function loadPublishedContent() {
     }));
     renderCalendar();
     renderUpcomingEvents();
-    connectionMessage('Zobrazuje se obsah načtený z CMS.');
-    document.querySelector('#connection-notice').dataset.kind = 'success';
   } catch (error) {
     connectionMessage(`Obsah z CMS se nepodařilo načíst. ${error.message || 'Zkontrolujte připojení Supabase.'} Zobrazený obsah zůstává pouze ukázkový.`);
   }

@@ -279,11 +279,26 @@ function settingsView() {
   return `${heading('NASTAVENÍ', 'Kontakty a nastavení', 'Spravujte údaje na veřejném webu a redakční role.', '<button type="submit" form="settings-form" class="button">Uložit nastavení</button>')}
     <section class="panel" style="margin-bottom:15px"><div class="panel-header"><div><h2>Kontakty obecního úřadu</h2><p>Vyplňujte až ověřené údaje.</p></div></div>
       <div class="panel-body"><form class="settings-form" id="settings-form">
-        ${settingsField('office_name', 'Název úřadu', settings.office_name || '')}
+        <h3 class="settings-section-heading">Obecní úřad</h3>
         ${settingsField('address', 'Adresa', settings.address || '')}
         ${settingsField('phone', 'Telefon', settings.phone || '', 'tel')}
         ${settingsField('email', 'E-mail', settings.email || '', 'email')}
         ${settingsField('office_hours', 'Úřední hodiny', settings.office_hours || '', 'textarea')}
+        ${settingsField('ico', 'IČO', settings.ico || '')}
+        ${settingsField('data_box_id', 'ID datové schránky', settings.data_box_id || '')}
+        <h3 class="settings-section-heading">Starosta</h3>
+        ${settingsField('mayor_name', 'Jméno starosty', settings.mayor_name || '')}
+        ${settingsField('mayor_phone', 'Telefon', settings.mayor_phone || '', 'tel')}
+        ${settingsField('mayor_email', 'E-mail', settings.mayor_email || '', 'email')}
+        <h3 class="settings-section-heading">Místostarosta</h3>
+        ${settingsField('deputy_mayor_name', 'Jméno místostarosty', settings.deputy_mayor_name || '')}
+        ${settingsField('deputy_mayor_phone', 'Telefon', settings.deputy_mayor_phone || '', 'tel')}
+        ${settingsField('deputy_mayor_email', 'E-mail', settings.deputy_mayor_email || '', 'email')}
+        <h3 class="settings-section-heading">Účetní</h3>
+        ${settingsField('accountant_name', 'Jméno účetní', settings.accountant_name || '')}
+        ${settingsField('accountant_phone', 'Telefon', settings.accountant_phone || '', 'tel')}
+        ${settingsField('accountant_email', 'E-mail', settings.accountant_email || '', 'email')}
+        <h3 class="settings-section-heading">Oznámení</h3>
         ${settingsField('announcement', 'Důležité oznámení', settings.announcement || '', 'textarea')}
       </form></div>
     </section>
@@ -299,7 +314,7 @@ function settingsField(name, label, value, type = 'text') {
   const control = type === 'textarea'
     ? `<textarea name="${name}">${escapeHtml(value)}</textarea>`
     : `<input name="${name}" type="${type}" value="${escapeHtml(value)}">`;
-  return `<label class="field">${label}${control}</label>`;
+  return `<label class="field${type === 'textarea' ? ' field-full' : ''}">${label}${control}</label>`;
 }
 
 function render() {
@@ -574,8 +589,13 @@ async function openFile(item) {
 
 async function saveSettings(event) {
   event.preventDefault();
+  const form = event.target;
+  if (!(form instanceof HTMLFormElement)) {
+    toast('Formulář nastavení není dostupný.');
+    return;
+  }
   try {
-    const values = Object.fromEntries(new FormData(event.currentTarget).entries());
+    const values = Object.fromEntries(new FormData(form).entries());
     const { error } = await supabase.from('site_settings').update(values).eq('id', 'public');
     if (error) throw error;
     await loadData();
