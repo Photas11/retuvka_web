@@ -230,6 +230,8 @@ function dashboard() {
   const expiring = state.items.filter((item) => item.type === 'board' && item.status === 'published' && item.removeOn
     && (new Date(`${item.removeOn}T00:00:00`) - new Date(new Date().toDateString())) / 86400000 <= 10
     && item.removeOn >= new Date().toISOString().slice(0, 10));
+  const quickActionIcons = { news: 'A', events: 'U', board: 'D', gallery: 'F', pages: 'S' };
+  const quickActionLabels = { news: 'aktualitu', events: 'událost', board: 'dokument', gallery: 'fotogalerii', pages: 'stránku' };
   return `${heading('PŘEHLED WEBU', 'Dobrý den', 'Zde najdete přehled uloženého obsahu a nejbližších úkolů.')}
     <div class="stats-grid">
       <article class="stat-card"><span class="stat-icon">▤</span><div class="stat-copy"><span>Aktivní aktuality</span><strong>${count('news', 'published')}</strong></div></article>
@@ -240,7 +242,7 @@ function dashboard() {
     <div class="dashboard-grid">
       <section class="panel"><div class="panel-header"><div><h2>Rychlé akce</h2><p>Začněte nejčastějším úkolem</p></div></div>
         <div class="panel-body"><div class="quick-actions">
-          ${types.map((type) => `<button type="button" class="quick-action" data-new="${type}"${canManage(state.profile.role, type) ? '' : ' disabled'}><span class="quick-action-icon">${escapeHtml(typeLabels[type])}</span><span><strong>Přidat ${escapeHtml(typeLabels[type].toLocaleLowerCase('cs'))}</strong><small>${escapeHtml(viewLabels[type])}</small></span></button>`).join('')}
+          ${types.map((type) => `<button type="button" class="quick-action" data-new="${type}"${canManage(state.profile.role, type) ? '' : ' disabled'}><span class="quick-action-icon" aria-hidden="true">${quickActionIcons[type]}</span><span class="quick-action-copy"><strong>Přidat ${quickActionLabels[type]}</strong><small>${escapeHtml(viewLabels[type])}</small></span></button>`).join('')}
         </div></div>
       </section>
       <section class="panel"><div class="panel-header"><div><h2>Dokumenty ke kontrole</h2><p>Blížící se termín sejmutí</p></div><button type="button" class="text-button" data-go="board">Zobrazit desku →</button></div>
